@@ -14,6 +14,7 @@ Gem::Specification.new do |gem|
   gem.name          = "ncbo_cron"
   gem.require_paths = ["lib"]
 
+  gem.add_dependency("benchmark")
   gem.add_dependency("dante")
   gem.add_dependency('faraday', '~> 2')
   gem.add_dependency('faraday-follow_redirects', '~> 0')
