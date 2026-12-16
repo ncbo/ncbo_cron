@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/ncbo/goo.git
-  revision: 779a7021057c6b541b58cc55b03d1521f187a133
+  revision: 0956dfb55f7cf36097929a7db6676b1823ef9905
   branch: development
   specs:
     goo (0.0.2)
@@ -22,10 +22,11 @@ GIT
 
 GIT
   remote: https://github.com/ncbo/ncbo_annotator.git
-  revision: 21ae00471d77f5f14a51d274a6d4a87114aa100f
+  revision: 23081e454a3d8883bbbc78a9716f138b4f98d8a3
   branch: develop
   specs:
     ncbo_annotator (0.0.1)
+      benchmark
       goo
       ontologies_linked_data
       redis
@@ -33,12 +34,13 @@ GIT
 
 GIT
   remote: https://github.com/ncbo/ontologies_linked_data.git
-  revision: 3906cf8b90893a3c521e47dd186573d3ed67015e
+  revision: fe17541954445836e6cf69f12196fbfe4e40daed
   branch: develop
   specs:
     ontologies_linked_data (0.0.1)
       activesupport
       bcrypt
+      benchmark
       csv
       down (~> 5.0)
       goo
