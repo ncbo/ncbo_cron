@@ -142,9 +142,10 @@ module NcboCron
         file_location = LinkedData::Models::OntologySubmission.copy_file_repository(ont.acronym, submission_id, file, filename)
         new_sub.uploadFilePath = file_location
 
-        unless new_version.nil?
-          new_sub.version = new_version
-        end
+        # These describe the previous file. Processing sets them from the new one; they stay
+        # blank when it has none.
+        new_sub.version = new_version
+        new_sub.versionIRI = nil
 
         if new_released.nil?
           new_sub.released = DateTime.now

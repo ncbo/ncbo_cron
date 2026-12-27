@@ -395,6 +395,44 @@ class TestOntologyPull < TestCase
     assert_nil new_sub.diffFilePath
   end
 
+  # They describe the previous file, not the new one
+  def test_create_submission_does_not_copy_version_or_version_iri
+    ont, sub = init_ontology_for_create("UMLS")
+    sub.version = '2013-02-01'
+    sub.versionIRI = RDF::URI.new('http://example.org/releases/2013-02-01/test.owl')
+    sub.homepage = RDF::URI.new('http://example.org/home')
+    sub.save
+
+    new_sub = create_submission_from_file(ont, sub)
+
+    assert_new_submission_saved(ont, new_sub)
+    new_sub = LinkedData::Models::OntologySubmission.find(new_sub.id).include(:version, :versionIRI, :homepage).first
+    assert_nil new_sub.version
+    assert_nil new_sub.versionIRI
+    assert_equal 'http://example.org/home', new_sub.homepage.to_s, 'other metadata is still copied'
+  end
+
+  # Older submissions can hold versions that no longer pass validation
+  def test_create_submission_is_not_blocked_by_an_invalid_previous_version
+    ont, sub = init_ontology_for_create("UMLS")
+    sub.version = "Initial Version\nrelease date 28/02/2017"
+
+    new_sub = create_submission_from_file(ont, sub)
+
+    assert_new_submission_saved(ont, new_sub)
+    assert_nil new_sub.version
+  end
+
+  def test_create_submission_uses_the_version_it_is_given
+    ont, sub = init_ontology_for_create("UMLS")
+    sub.version = '2025AB'
+
+    new_sub = create_submission_from_file(ont, sub, new_version: '2026AA')
+
+    assert_new_submission_saved(ont, new_sub)
+    assert_equal '2026AA', new_sub.version
+  end
+
   def test_create_submission_checks_other_formats_with_owlapi
     ont, sub = init_ontology_for_create("OWL")
     LinkedData::Models::OntologySubmission.any_instance.expects(:parsable?).once.returns(false)
@@ -420,11 +458,11 @@ class TestOntologyPull < TestCase
     [ont, sub]
   end
 
-  def create_submission_from_file(ont, sub)
+  def create_submission_from_file(ont, sub, new_version: nil)
     file_path = File.expand_path('../data/ontology_files/BRO_v3.2.owl', __FILE__)
     # Not queued, so later tests that process the queue don't pick it up
     NcboCron::Helpers::OntologyHelper.create_submission(ont, sub, file_path, File.basename(file_path),
-                                                        Logger.new(StringIO.new), false)
+                                                        Logger.new(StringIO.new), false, new_version)
   end
 
   def assert_new_submission_saved(ont, new_sub)
